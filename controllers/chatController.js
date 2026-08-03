@@ -12,9 +12,11 @@ const getChatPage = (req, res) => {
 
 };
 
-const sendMessage = async (req, res, io) => {
+const sendMessage = async (req, res) => {
 
     try {
+
+        const io = req.app.get("io");
 
         const { message } = req.body;
 

@@ -19,7 +19,7 @@ loginForm.addEventListener("submit", async function (e) {
         
         localStorage.setItem("token", response.data.token);
         localStorage.setItem("currentUserId",response.data.user.id)
-        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("currentUser", JSON.stringify(response.data.user));
 
         loginForm.reset();
         const token = localStorage.getItem("token");

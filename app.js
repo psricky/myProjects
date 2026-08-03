@@ -1,19 +1,18 @@
 const express = require("express");
 const path = require("path");
 const http = require("http");
-const {Server} = require("socket.io");
+const { Server } = require("socket.io");
 require("dotenv").config();
-const app = express(); 
-const server=http.createServer(app);
+const app = express();
+const server = http.createServer(app);
 const io = new Server(server);
+const onlineUsers = new Set();
+app.set("io", io);
 const jwt = require("jsonwebtoken");
 
 const authRoutes = require("./routes/authRoutes");
 const sequelize = require("./config/db");
-const association=require("./models/index")
-const User = require("./models/User");
-const Message = require("./models/Message");
-const pvtmessage=require("./models/pvtMessage")
+const associations = require("./models/index");
 const chatRoutes = require("./routes/chatRoutes");
 const privateChatRoutes = require("./routes/pvtchatRoutes");
 
@@ -24,16 +23,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/", authRoutes);
 app.use("/user", authRoutes);
-app.use("/chat", chatRoutes(io));
+app.use("/chat", chatRoutes);
 app.use("/private", privateChatRoutes);
-
 const PORT = 3000;
 
 io.use(async (socket, next) => {
 
     try {
 
-        const token = socket.handshake.auth.token;
+        const token = socket.handshake.auth?.token;
 
         if (!token) {
 
@@ -68,20 +66,47 @@ io.on("connection", (socket) => {
 
     console.log(`${socket.user.name} connected`);
 
-    socket.on("join-room",(roomId)=>{
+    onlineUsers.add(socket.user.id);
 
-        socket.join(roomId);
+    socket.emit("online-users", [...onlineUsers]);
 
-        console.log(socket.user.name + " joined " + roomId);
-
+    io.emit("user-online", {
+        userId: socket.user.id
     });
+
+    console.log("Online Users:", onlineUsers);
+
 
     socket.on("disconnect", () => {
 
         console.log(`${socket.user.name} disconnected`);
 
+        onlineUsers.delete(socket.user.id);
+
+        io.emit("user-offline", {
+            userId: socket.user.id
+        });
+
+        console.log("Online Users:", onlineUsers);
+
+
     });
 
+    socket.on("join-private", ({ roomId }) => {
+
+    if (socket.currentRoom) {
+
+        socket.leave(socket.currentRoom);
+
+    }
+
+    socket.join(roomId);
+
+    socket.currentRoom = roomId;
+
+    console.log(`${socket.user.name} joined ${roomId}`);
+
+});
 
 });
 

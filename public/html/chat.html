@@ -7,7 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Socket.IO Chat</title>
+    <title>Socket.IO Private Chat</title>
 
     <link rel="stylesheet" href="/css/chat.css">
 
@@ -17,84 +17,132 @@
 
     <div class="container">
 
-        <!-- Sidebar -->
-        <div class="sidebar">
+        <!-- ================= Sidebar ================= -->
+
+        <aside class="sidebar">
 
             <div class="sidebar-header">
 
                 <h2>Chats</h2>
 
-                <button id="logoutBtn">Logout</button>
+                <button id="logoutBtn">
 
-            </div>
-
-            <!-- Group Chat -->
-            <div class="group-chat active" id="groupChat">
-
-                🌍 Group Chat
-
-            </div>
-
-            <!-- Contacts -->
-            <div id="contactsList" class="contacts-list">
-
-                <!-- Contacts will be loaded dynamically -->
-
-            </div>
-
-        </div>
-
-        <!-- Chat Area -->
-        <div class="chat-section">
-
-            <!-- Header -->
-            <div class="chat-header">
-
-                <h3 id="chatTitle">
-
-                    Select a conversation
-
-                </h3>
-
-            </div>
-
-            <!-- Messages -->
-            <div id="chatMessages" class="chat-messages">
-
-                <div class="welcome">
-
-                    Select Group Chat or a Contact to begin chatting.
-
-                </div>
-
-            </div>
-
-            <!-- Message Box -->
-            <div class="chat-input">
-
-                <input
-                    type="text"
-                    id="message"
-                    placeholder="Type a message..."
-                >
-
-                <button id="sendBtn">
-
-                    Send
+                    Logout
 
                 </button>
 
             </div>
 
-        </div>
+            <div class="sidebar-body">
+
+                <div class="chat-section-list">
+
+                    <div class="section-header">
+
+                        <span>People</span>
+
+                    </div>
+
+                    <div id="contactsList" class="contacts-list">
+
+                        <!-- Contacts loaded dynamically -->
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- ================= Chat Section ================= -->
+
+        <main class="chat-section">
+
+            <!-- Chat Header -->
+
+            <header class="chat-header">
+
+                <div class="chat-info">
+
+                    <h3 id="chatTitle">
+
+                        Select a Contact
+
+                    </h3>
+
+                    <small id="chatStatus">
+
+                        Offline
+
+                    </small>
+
+                </div>
+
+            </header>
+
+            <!-- Loading -->
+
+            <div id="loading" class="loading hidden">
+
+                Loading...
+
+            </div>
+
+            <!-- Messages -->
+
+            <div id="chatMessages" class="chat-messages">
+
+                <div class="welcome">
+
+                    <h2>
+
+                        Welcome 👋
+
+                    </h2>
+
+                    <p>
+
+                        Select a contact to start chatting.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Message Form -->
+
+            <form id="messageForm" class="chat-input">
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Type a message..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="submit"
+                    id="sendBtn"
+                >
+
+                    Send
+
+                </button>
+
+            </form>
+
+        </main>
 
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
     <script src="/socket.io/socket.io.js"></script>
+
     <script src="/js/chat.js"></script>
+
 </body>
 
 </html>
-
-
-

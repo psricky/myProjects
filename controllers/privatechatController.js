@@ -46,11 +46,12 @@ const getUsers = async (req, res) => {
 
 };
 
-const getConversation = async (req, res) => {
+const getPrivateMessages = async (req, res) => {
 
     try {
 
         const senderId = req.user.id;
+
         const receiverId = Number(req.params.receiverId);
 
         // Validate receiverId
@@ -65,31 +66,6 @@ const getConversation = async (req, res) => {
 
         }
 
-        // Check whether receiver exists
-        const receiver = await User.findByPk(receiverId);
-
-        if (!receiver) {
-
-            return res.status(404).json({
-
-                success: false,
-                message: "User not found"
-
-            });
-
-        }
-
-        if (receiverId === senderId) {
-
-            return res.status(400).json({
-
-                success: false,
-                message: "You cannot start a private conversation with yourself."
-
-            });
-
-        }
-
         const messages = await PrivateMessage.findAll({
 
             where: {
@@ -97,13 +73,19 @@ const getConversation = async (req, res) => {
                 [Op.or]: [
 
                     {
+
                         senderId,
+
                         receiverId
+
                     },
 
                     {
+
                         senderId: receiverId,
+
                         receiverId: senderId
+
                     }
 
                 ]
@@ -115,32 +97,48 @@ const getConversation = async (req, res) => {
                 {
 
                     model: User,
+
                     as: "sender",
-                    attributes: ["id", "name"]
+
+                    attributes: [
+
+                        "id",
+
+                        "name"
+
+                    ]
 
                 }
 
             ],
 
-            order: [["createdAt", "ASC"]]
+            order: [
+
+                ["createdAt", "ASC"]
+
+            ]
 
         });
 
-        res.status(200).json({
+        return res.status(200).json({
 
             success: true,
+
             messages
 
         });
 
     }
 
-    catch (err) {
+    catch (error) {
 
-        res.status(500).json({
+        console.log(error);
+
+        return res.status(500).json({
 
             success: false,
-            message: err.message
+
+            message: "Internal Server Error"
 
         });
 
@@ -148,9 +146,168 @@ const getConversation = async (req, res) => {
 
 };
 
+function getPrivateRoomId(user1, user2) {
+
+    return `private-${Math.min(user1, user2)}-${Math.max(user1, user2)}`;
+
+}
+
+const sendPrivateMessage = async (req, res) => {
+
+    try {
+
+        const io = req.app.get("io");
+
+        const {
+
+            receiverId,
+
+            message
+
+        } = req.body;
+
+        const senderId = req.user.id;
+
+        // Validate
+
+        if (!message || !message.trim()) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Message is required"
+
+            });
+
+        }
+
+        if (senderId === Number(receiverId)) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Cannot send message to yourself"
+
+            });
+
+        }
+
+        // Find Receiver
+
+        const receiver = await User.findByPk(receiverId);
+
+        if (!receiver) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Receiver not found"
+
+            });
+
+        }
+
+        // Save Database
+
+        const newMessage = await PrivateMessage.create({
+
+            senderId,
+
+            receiverId,
+
+            message
+
+        });
+
+        // Load Sender
+
+        const savedMessage = await PrivateMessage.findByPk(
+
+            newMessage.id,
+
+            {
+
+                include: [
+
+                    {
+
+                        model: User,
+
+                        as: "sender",
+
+                        attributes: [
+
+                            "id",
+
+                            "name"
+
+                        ]
+
+                    }
+
+                ]
+
+            }
+
+        );
+
+        // Create Room
+
+        const roomId = getPrivateRoomId(
+
+            senderId,
+
+            Number(receiverId)
+
+        );
+
+        // Emit
+
+        io.to(roomId).emit(
+
+            "private-message",
+
+            savedMessage
+
+        );
+
+        return res.status(201).json({
+
+            success: true,
+
+            message: "Message sent successfully",
+
+            data: savedMessage
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Internal Server Error"
+
+        });
+
+    }
+
+};
+
+
+
 module.exports = {
 
     getUsers,
-    getConversation
+    getPrivateMessages,
+    sendPrivateMessage
 
 };

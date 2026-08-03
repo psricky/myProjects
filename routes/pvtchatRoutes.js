@@ -4,11 +4,15 @@ const router = express.Router();
 
 const authMiddleware = require("../middlewares/authMiddleware");
 
-const privateChatController = require("../controllers/privateChatController");
+const privateChatController = require("../controllers/privatechatController");
+
 
 router.get("/users", authMiddleware.authenticate, privateChatController.getUsers);
 
 router.get("/messages/:receiverId", authMiddleware.authenticate, 
-privateChatController.getConversation);
+privateChatController.getPrivateMessages);
 
-module.exports = router;
+router.post("/message", authMiddleware.authenticate, privateChatController.sendPrivateMessage);
+
+
+module.exports=router;

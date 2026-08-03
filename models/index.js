@@ -1,9 +1,5 @@
 const User = require("../models/User")
-const Message = require("../models/Message");
-const pvtMessage=require("../models/pvtMessage")
-
-User.hasMany(Message);
-Message.belongsTo(User); 
+const pvtMessage=require("../models/pvtMessage");
 
 User.hasMany(pvtMessage, {
     foreignKey: "senderId",
@@ -25,11 +21,5 @@ pvtMessage.belongsTo(User, {
     as: "receiver"
 });
 
-module.exports= {
-    User,
-    Message,
-    pvtMessage
-}
-    
 
     
