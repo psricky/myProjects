@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Socket.IO Chat</title>
+
+    <link rel="stylesheet" href="/css/chat.css">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+
+            <div class="sidebar-header">
+
+                <h2>Chats</h2>
+
+                <button id="logoutBtn">Logout</button>
+
+            </div>
+
+            <!-- Group Chat -->
+            <div class="group-chat active" id="groupChat">
+
+                🌍 Group Chat
+
+            </div>
+
+            <!-- Contacts -->
+            <div id="contactsList" class="contacts-list">
+
+                <!-- Contacts will be loaded dynamically -->
+
+            </div>
+
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-section">
+
+            <!-- Header -->
+            <div class="chat-header">
+
+                <h3 id="chatTitle">
+
+                    Select a conversation
+
+                </h3>
+
+            </div>
+
+            <!-- Messages -->
+            <div id="chatMessages" class="chat-messages">
+
+                <div class="welcome">
+
+                    Select Group Chat or a Contact to begin chatting.
+
+                </div>
+
+            </div>
+
+            <!-- Message Box -->
+            <div class="chat-input">
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Type a message..."
+                >
+
+                <button id="sendBtn">
+
+                    Send
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/chat.js"></script>
+</body>
+
+</html>
+
+
+

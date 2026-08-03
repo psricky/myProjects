@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+</head>
+
+<body>
+
+    <div class="container" id="loginSection">
+
+        <form class="form-box" id="loginForm">
+
+            <h1>Login</h1>
+
+            <div class="input-group">
+
+                <label for="Email or Phone Number">
+                    Email or Phone Number
+                </label>
+
+                <input type="text" id="emailorphone" placeholder="Enter Email or Phone Number">
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input type="password" id="password" placeholder="Enter Password">
+
+            </div>
+
+            <button type="submit" id="loginBtn">
+
+                Login
+
+            </button>
+
+            <p id="message"></p>
+
+            <p>
+
+                Don't have an account?
+
+                <a href="/signupPage">
+
+                    Sign Up
+
+                </a>
+
+            </p>
+
+        </form>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="/js/login.js"></script>
+
+
+</body>
+
+</html>
